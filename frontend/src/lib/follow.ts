@@ -1,5 +1,4 @@
 import { ApiError } from "./auth";
-import type { MusicProfile } from "./musicProfile";
 
 export interface PublicUserRead {
   id: string;
@@ -22,8 +21,8 @@ export interface PublicUserProfileRead extends PublicUserRead {
   spotify_connected: boolean;
   spotify_profile_url: string | null;
   spotify_visible: boolean;
-  music_profile: MusicProfile | null;
-  music_compatibility: number | null;
+  music_profile: null;
+  music_compatibility: null;
   badges?: ProfileBadge[];
 }
 export type FollowListKind = "followers" | "following";

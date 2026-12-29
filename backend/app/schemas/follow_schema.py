@@ -4,9 +4,6 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.schemas.music_profile_schema import MusicProfileRead
-
-
 class PublicUserRead(BaseModel):
     """Arama sonuçları ve takip listeleri için kullanıcı bilgileri."""
 
@@ -35,8 +32,8 @@ class PublicUserProfileRead(PublicUserRead):
     spotify_connected: bool = False
     spotify_profile_url: str | None = None
     spotify_visible: bool = False
-    music_profile: MusicProfileRead | None = None
-    music_compatibility: int | None = Field(default=None, ge=0, le=100)
+    music_profile: None = None
+    music_compatibility: None = None
     badges: list[ProfileBadgeRead] = Field(default_factory=list)
 
 

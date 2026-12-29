@@ -9,7 +9,7 @@ import {
   socialStyles as s,
 } from "../components/SocialUI";
 
-type DiscoverUser = PublicUserRead & { common_connections_count?: number; music_match?: boolean };
+type DiscoverUser = PublicUserRead & { common_connections_count?: number };
 interface DiscoverResult {
   key: string;
   items: DiscoverUser[];
@@ -126,7 +126,7 @@ export default function DiscoverScreen({
       />
       {suggestions && !!token && <View style={{ marginBottom: 16, gap: 6 }}>
         <Text style={s.name}>Senin için öneriler</Text>
-        <Text style={s.muted}>Müzik DNA’na ve ortak bağlantılarına göre yeni kişiler keşfet.</Text>
+        <Text style={s.muted}>Ortak bağlantıların üzerinden yeni kişiler keşfet.</Text>
         <Pressable accessibilityRole="button" disabled={loading} onPress={() => setAttempt(value => value + 1)}
           style={{ alignSelf: "flex-start", minHeight: 44, justifyContent: "center" }}>
           <Text style={{ color: palette.mint }}>Önerileri yenile</Text>
@@ -140,10 +140,8 @@ export default function DiscoverScreen({
         onRefresh={canLoad ? () => setAttempt(value => value + 1) : undefined}
         renderItem={({ item }) => (
           <UserRow user={{ ...item, is_following: followStates[item.id] ?? item.is_following }}
-            subtitle={suggestions ? [
-              item.music_match ? "Benzer müzik zevki" : null,
-              item.common_connections_count ? `${item.common_connections_count} ortak bağlantı` : null,
-            ].filter(Boolean).join(" · ") : undefined}
+            subtitle={suggestions && item.common_connections_count
+              ? `${item.common_connections_count} ortak bağlantı` : undefined}
             onPress={() => onOpenProfile(item.id)} />
         )}
         ListFooterComponent={suggestions && current?.next_offset != null ? (
@@ -165,7 +163,7 @@ export default function DiscoverScreen({
               !token
                 ? "Kullanıcı aramak için giriş yap."
                 : suggestions
-                  ? "Henüz öneri yok. Müzik DNA’nı oluşturabilir veya kullanıcı adıyla arayabilirsin."
+                  ? "Henüz öneri yok. Kullanıcı adıyla arayabilirsin."
                   : q.length < 2
                   ? "Aramak için en az iki karakter yaz."
                   : "Kullanıcı bulunamadı."

@@ -133,8 +133,6 @@ export default function PublicProfileScreen({
       onPostsSessionExpired={onSessionExpired}
       publicSpotify={profile}
       publicBadges={profile.badges}
-      publicMusicProfile={saving || loading || error ? null : profile.music_profile}
-      musicCompatibility={saving || loading || error ? null : profile.music_compatibility}
       onBack={onBack}
       onList={onList}
       listsDisabled={saving || loading || !!error}

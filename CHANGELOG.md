@@ -3,6 +3,16 @@
 Her geliştirici, yaptığı değişikliği commit öncesinde bu dosyaya ekler. Yeni kayıtlar en üste, bu açıklamanın altına yazılır. Aynı gün aynı geliştiricinin değişiklikleri tek tarih/isim başlığı altında biriktirilir; her iş için yeni başlık açılmaz. Bu günlük Git commit mesajının yerine geçmez.
 
 
+## 2026-12-29 — Codex (Emir Peker için)
+
+### Herkese açık portföy kopyası
+
+- Ekip katkılarının Git geçmişi korundu ve okul raporları kopyanın geçmişinden çıkarıldı. README, ekip üyelerini ve yerel kurulum adımlarını içeriyor.
+- Spotify katalog araması, hesap bağlantısı, gönderiler ve sohbet korunuyor. AI müzik profili ve Spotify dinleme geçmişi erişimi kaldırıldı. Akış gönderi etkileşimi ve güncelliğe, kişi önerileri ortak bağlantılara dayanıyor.
+- OpenAI yapılandırması kaldırıldı. Yeni migration veya ortam değişkeni gerekmiyor. Yerel API Docker üzerinden loopback adresine bağlanıyor.
+- Geçici PostgreSQL üzerinde 65 backend testi, 31 frontend testi, TypeScript, ESLint ve Expo web derlemesi geçti. Spotify katalog hizmeti canlı aramada üç sonuç döndürdü.
+
+
 ## 2026-12-14 — Emir Peker
 
 ### Hesap silme testi

@@ -9,7 +9,6 @@ from app.services.spotify.catalog import search_artists
 from app.schemas.spotify_schema import (
     SpotifyAuthorizationRead,
     SpotifyConnectionRead,
-    SpotifyTopItemsRead
 )
 from html import escape
 from fastapi import APIRouter, HTTPException, Query, Response
@@ -20,7 +19,6 @@ from app.controllers.spotify_controller import (
     disconnect_spotify,
     get_spotify_connection,
     start_spotify_connection,
-    get_spotify_top_items
 )
 
 
@@ -122,17 +120,6 @@ def remove_spotify_connection(
     )
 
     return Response(status_code=204)
-
-@router.get("/top-items", response_model=SpotifyTopItemsRead)
-def spotify_top_items(
-    current_user: CurrentUser,
-    connection: DatabaseConnection,
-) -> SpotifyTopItemsRead:
-    return get_spotify_top_items(
-        connection=connection,
-        user_id=current_user.id,
-    )
-
 
 @router.get("/artists/search", response_model=list[CatalogArtist])
 def spotify_artist_search(

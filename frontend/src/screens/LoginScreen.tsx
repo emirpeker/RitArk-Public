@@ -98,7 +98,7 @@ export default function LoginScreen({
                 </View>
 
                 <Text style={styles.eyebrowText}>
-                    MUSIC APP / BİRLİKTE DİNLE
+                    RitArk / BİRLİKTE DİNLE
                 </Text>
 
                 <Text style={styles.title} accessibilityRole="header">Kaldığın yerden,{"\n"}aynı ritimden.</Text>

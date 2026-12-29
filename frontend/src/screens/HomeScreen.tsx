@@ -31,7 +31,7 @@ export default function HomeScreen(props: Props & { pendingRequests: number; unr
           <Image
             source={require("../../assets/logo3.png")}
             accessible
-            accessibilityLabel="Music App"
+            accessibilityLabel="RitArk"
             resizeMode="contain"
             style={styles.logo}
           />
@@ -64,7 +64,7 @@ export default function HomeScreen(props: Props & { pendingRequests: number; unr
             </Pressable>
           ))}
         </View>
-        {tab === "for-you" && <Text style={styles.feedHint}>Müzik uyumu ve gönderi etkileşimlerine göre sıralandı</Text>}
+        {tab === "for-you" && <Text style={styles.feedHint}>Gönderi etkileşimlerine ve güncelliğe göre sıralandı</Text>}
       </LinearGradient>
       {props.token && props.viewerId ? (
         <FeedList

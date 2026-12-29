@@ -1,6 +1,5 @@
 import ProfilePosts from "../components/posts/ProfilePosts";
 import ProfileBadges from "../components/ProfileBadges";
-import MusicProfileSection, { MusicProfileScores } from "../components/MusicProfileSection";
 import { getPublicProfile, type FollowListKind, type ProfileBadge, type PublicUserProfileRead } from "../lib/follow";
 import { BackButton, SocialStatus, SuccessNotice } from "../components/SocialUI";
 import BrandLogo from "../components/BrandLogo";
@@ -59,9 +58,7 @@ interface ProfileScreenProps {
   socialRevision?: number;
   onList?: (id: string, kind: FollowListKind) => void;
   publicSpotify?: Pick<PublicUserProfileRead, "spotify_connected" | "spotify_profile_url" | "spotify_visible">;
-  publicMusicProfile?: PublicUserProfileRead["music_profile"];
   publicBadges?: ProfileBadge[];
-  musicCompatibility?: PublicUserProfileRead["music_compatibility"];
 }
 
 type ProfileTab = "posts" | "likes";
@@ -79,9 +76,7 @@ export default function ProfileScreen({
   postsToken, postsViewerId, postsRevision = 0, onPostsSessionExpired,
   token, userId, socialRevision, onList,
   publicSpotify,
-  publicMusicProfile,
   publicBadges,
-  musicCompatibility,
 }: ProfileScreenProps) {
   const [postTotal, setPostTotal] = useState<number | null>(null);
   const isPublic = !!onBack;
@@ -288,33 +283,10 @@ export default function ProfileScreen({
           connected={publicSpotify.spotify_connected}
           profileUrl={publicSpotify.spotify_profile_url}
         />}
-        {isPublic && publicMusicProfile && <>
-          {musicCompatibility != null && <View style={styles.compatibilityCard}>
-            <View style={styles.compatibilityHeader}>
-              <View style={styles.compatibilityCopy}>
-                <Text style={styles.sectionTitle}>Seninle müzik uyumu</Text>
-                <Text style={styles.compatibilityDescription}>Yedi müzik türündeki tercihlerinize göre</Text>
-              </View>
-              <Text style={styles.compatibilityScore}>%{musicCompatibility}</Text>
-            </View>
-            <View style={styles.compatibilityTrack}>
-              <View style={[styles.compatibilityFill, { width: `${musicCompatibility}%` }]} />
-            </View>
-          </View>}
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Müzik DNA’sı</Text>
-          </View>
-          <MusicProfileScores profile={publicMusicProfile} />
-        </>}
         {!isPublic && (
           <SpotifyConnectionCard key={`spotify:${token ?? "preview"}`} token={token} onSessionExpired={onLogout}
             onConnected={refreshProfileDetails} />
         )}
-        {!isPublic && (
-          <MusicProfileSection key={`music-profile:${token ?? "preview"}`} token={token} onSessionExpired={onLogout}
-            onAnalysisComplete={refreshProfileDetails} />
-        )}
-
         {/* GONDERI SEKMELERI */}
         <View style={styles.tabs}>
           {(isPublic ? TABS.slice(0, 1) : TABS).map((tab) => {
@@ -500,13 +472,6 @@ export default function ProfileScreen({
 }
 
 const styles = StyleSheet.create({
-  compatibilityCard: { marginTop: 22, padding: 18, borderRadius: 18, gap: 14, backgroundColor: palette.surfaceAccent, borderWidth: 1, borderColor: palette.border },
-  compatibilityHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
-  compatibilityCopy: { flex: 1, gap: 6 },
-  compatibilityDescription: { color: palette.muted, fontSize: 12, lineHeight: 18 },
-  compatibilityScore: { color: palette.mint, fontSize: 28, fontWeight: "700" },
-  compatibilityTrack: { height: 6, borderRadius: 3, backgroundColor: palette.surface, overflow: "hidden" },
-  compatibilityFill: { height: "100%", borderRadius: 3, backgroundColor: palette.mint },
   cover: { minHeight: 164, padding: 22, paddingBottom: 40, overflow: "hidden", justifyContent: "center" },
   coverCopy: { zIndex: 1, maxWidth: "65%" },
   coverEyebrow: { color: palette.mint, fontSize: 9, letterSpacing: 1.7, fontWeight: "700", marginBottom: 10 },
@@ -679,20 +644,6 @@ const styles = StyleSheet.create({
     color: palette.charcoal,
     fontSize: 13,
     fontWeight: "700",
-  },
-  // BOLUM BASLIKLARI
-  sectionHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginTop: 27,
-    marginBottom: 13,
-  },
-  sectionTitle: {
-    color: palette.text,
-    fontSize: 15,
-    fontWeight: "700",
-    flex: 1,
   },
   // GONDERI SEKMELERI
   tabs: {

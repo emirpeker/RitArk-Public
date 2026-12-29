@@ -9,7 +9,6 @@ from app.services.spotify.crypto import get_cipher
 
 
 SPOTIFY_AUTHORIZE_URL = "https://accounts.spotify.com/authorize"
-SPOTIFY_SCOPE = "user-top-read"
 
 
 def validate_spotify_settings() -> None:
@@ -61,7 +60,6 @@ def create_authorization_request() -> tuple[str, str]:
             "response_type": "code",
             "client_id": settings.SPOTIFY_CLIENT_ID,
             "redirect_uri": settings.SPOTIFY_REDIRECT_URI,
-            "scope": SPOTIFY_SCOPE,
             "state": state,
             "show_dialog": "true",
         }

@@ -16,6 +16,7 @@ env/
 htmlcov/
 # Generated output
 dist/
+/output/
 build/
 web-build/
 coverage/

@@ -10,22 +10,17 @@ from app.controllers.notification_controller import notify_spotify_followers
 from app.schemas.spotify_schema import (
     SpotifyAuthorizationRead,
     SpotifyConnectionRead,
-    SpotifyTopItemsRead
 )
 from app.services.spotify.crypto import (
-    decrypt_spotify_token,
     encrypt_spotify_token,
 )
 from app.services.spotify.oauth import (
     create_authorization_request,
     hash_oauth_state,
 )
-from app.services.spotify.top_items import get_top_items
 from app.services.spotify.profile import get_spotify_identity
 from app.services.spotify.tokens import (
-    SpotifyReauthorizationRequired,
     exchange_authorization_code,
-    refresh_spotify_tokens,
 )
 
 
@@ -345,140 +340,3 @@ def disconnect_spotify(
         )
 
     connection.commit()
-
-
-def get_valid_access_token(
-    connection: Connection,
-    user_id: UUID,
-) -> str:
-    """Spotify isteğinden önce çağrılır; transaction'ı tamamlar."""
-
-    try:
-        with connection.cursor() as cursor:
-            cursor.execute(
-                "SELECT id FROM users WHERE id = %s FOR UPDATE",
-                (user_id,),
-            )
-
-            if cursor.fetchone() is None:
-                raise HTTPException(
-                    status_code=401,
-                    detail="Kullanıcı oturumu geçersiz.",
-                )
-
-            cursor.execute(
-                """
-                SELECT
-                    access_token_encrypted,
-                    refresh_token_encrypted,
-                    token_expires_at
-                FROM spotify_accounts
-                WHERE user_id = %s
-                FOR UPDATE
-                """,
-                (user_id,),
-            )
-
-            account = cursor.fetchone()
-
-        if account is None:
-            raise HTTPException(
-                status_code=409,
-                detail="Önce Spotify hesabını bağlamalısın.",
-            )
-
-        expires_at = account["token_expires_at"]
-        encrypted_access = account["access_token_encrypted"]
-        encrypted_refresh = account["refresh_token_encrypted"]
-
-        minimum_expiry = datetime.now(timezone.utc) + timedelta(
-            seconds=60,
-        )
-
-        if (
-            encrypted_access
-            and expires_at is not None
-            and expires_at > minimum_expiry
-        ):
-            access_token = decrypt_spotify_token(encrypted_access)
-
-            connection.commit()
-            return access_token
-
-        try:
-            if not encrypted_refresh:
-                raise SpotifyReauthorizationRequired()
-
-            refresh_token = decrypt_spotify_token(encrypted_refresh)
-            refresh_started_at = datetime.now(timezone.utc)
-
-            tokens = refresh_spotify_tokens(refresh_token)
-
-        except SpotifyReauthorizationRequired:
-            with connection.cursor() as cursor:
-                cursor.execute(
-                    "DELETE FROM spotify_accounts WHERE user_id = %s",
-                    (user_id,),
-                )
-
-            connection.commit()
-
-            raise HTTPException(
-                status_code=409,
-                detail=(
-                    "Spotify yetkilendirmen geçersiz veya süresi dolmuş. "
-                    "Hesabını yeniden bağlamalısın."
-                ),
-            ) from None
-
-        access_token = tokens.access_token.get_secret_value()
-
-        new_encrypted_access = encrypt_spotify_token(access_token)
-
-        new_encrypted_refresh = encrypted_refresh
-
-        if tokens.refresh_token is not None:
-            new_encrypted_refresh = encrypt_spotify_token(
-                tokens.refresh_token.get_secret_value(),
-            )
-
-        new_expires_at = refresh_started_at + timedelta(
-            seconds=tokens.expires_in,
-        )
-
-        with connection.cursor() as cursor:
-            cursor.execute(
-                """
-                UPDATE spotify_accounts
-                SET
-                    access_token_encrypted = %s,
-                    refresh_token_encrypted = %s,
-                    token_expires_at = %s
-                WHERE user_id = %s
-                """,
-                (
-                    new_encrypted_access,
-                    new_encrypted_refresh,
-                    new_expires_at,
-                    user_id,
-                ),
-            )
-
-        connection.commit()
-        return access_token
-
-    except Exception:
-        connection.rollback()
-        raise
-
-
-def get_spotify_top_items(
-    connection: Connection,
-    user_id: UUID,
-) -> SpotifyTopItemsRead:
-    access_token = get_valid_access_token(connection, user_id)
-
-    return SpotifyTopItemsRead(
-        artists=get_top_items(access_token, "artists"),
-        tracks=get_top_items(access_token, "tracks"),
-    )

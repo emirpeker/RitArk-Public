@@ -170,7 +170,7 @@ class PostTests(unittest.TestCase):
         self.assertEqual(self.client.get("/notifications", headers=self.auth).json()["items"], [by_type["post_like"]])
 
 
-    def test_for_you_combines_music_compatibility_and_popularity(self):
+    def test_for_you_ranks_by_engagement_even_with_legacy_music_profiles(self):
         c, c_headers = self.create_account()
         with psycopg.connect(TEST_URL) as conn:
             conn.execute("DELETE FROM comments")
@@ -193,7 +193,8 @@ class PostTests(unittest.TestCase):
             self.assertEqual(response.status_code, 201, response.text)
             return response.json()["id"]
 
-        match_id, popular_id = post(self.other), post(c_headers)
+        post(self.other)
+        popular_id = post(c_headers)
         with psycopg.connect(TEST_URL) as conn:
             for user_id, score in ((self.a, 10), (self.b, 10), (c, 0)):
                 conn.execute(
@@ -206,7 +207,7 @@ class PostTests(unittest.TestCase):
             conn.execute("INSERT INTO post_likes (post_id, user_id) VALUES (%s, %s)", (popular_id, self.a))
 
         path = "/posts/feed?tab=for-you"
-        self.assertEqual(self.client.get(path, headers=self.auth).json()["items"][0]["id"], match_id)
+        self.assertEqual(self.client.get(path, headers=self.auth).json()["items"][0]["id"], popular_id)
         with psycopg.connect(TEST_URL) as conn:
             conn.execute("INSERT INTO comments (post_id, user_id, content) VALUES (%s, %s, 'Nice')", (popular_id, self.a))
         self.assertEqual(self.client.get(path, headers=self.auth).json()["items"][0]["id"], popular_id)
@@ -313,7 +314,7 @@ class PostTests(unittest.TestCase):
         for request_id in ids[:3]:
             self.assertEqual(submit(request_id).status_code, 201)
         own_badges = self.client.get(profile_path, headers=headers).json()["badges"]
-        self.assertEqual(len(own_badges), 3)
+        self.assertEqual({badge["name"] for badge in own_badges}, {"Plak Beşlisi", "Yeşil Işık"})
         self.assertTrue(all(badge["earned_at"] is None for badge in own_badges))
         self.assertEqual(self.client.get(profile_path, headers=self.other).json()["badges"], [])
 

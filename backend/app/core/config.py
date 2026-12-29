@@ -15,8 +15,6 @@ class Settings(BaseSettings):
     SPOTIFY_TOKEN_ENCRYPTION_KEY: SecretStr = SecretStr("")
     MESSAGE_ENCRYPTION_KEY: SecretStr = SecretStr("")
     SECRET_KEY: SecretStr = Field(min_length=32)
-    OPENAI_API_KEY: SecretStr = SecretStr("")
-    OPENAI_MODEL: str = "gpt-4o-mini"
 
     ALGORITHM: Literal["HS256"] = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(

@@ -21,7 +21,7 @@ def list_profile_badges(cursor: Cursor, user_id: UUID, *, include_unearned: bool
         """
         SELECT b.id, b.name, b.description, b.icon_url, ub.earned_at
         FROM badges b LEFT JOIN user_badges ub ON ub.badge_id = b.id AND ub.user_id = %s
-        WHERE %s OR ub.earned_at IS NOT NULL
+        WHERE b.condition_type <> 'music_dna_completed' AND (%s OR ub.earned_at IS NOT NULL)
         ORDER BY b.threshold DESC, b.name, b.id
         """,
         (user_id, include_unearned),
